@@ -141,6 +141,25 @@ main{padding-top:76px;min-height:100vh}
 .ba.end .ba-line{display:none}
 .ba-hint{text-align:center;font-weight:800;margin:12px 0 0}
 .player{position:relative}.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+
+.c3{perspective:900px;aspect-ratio:1;display:grid;place-items:center;border:3px solid var(--plum);border-radius:16px;background:radial-gradient(circle at 30% 20%,#fff,var(--blue) 130%);overflow:hidden}
+.alb{position:relative;width:74%;aspect-ratio:1;transform-style:preserve-3d;transform:rotateY(-28deg) rotateX(5deg);transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(12px 12px 8px rgba(91,33,71,.35))}
+.card:hover .alb,.c3.big:hover .alb{transform:rotateY(-10deg) rotateX(2deg) scale(1.06)}
+.alb .face{position:absolute;inset:0;border:3px solid var(--plum);border-radius:3px 8px 8px 3px;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center}
+.alb .face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}
+.art3{text-align:center;color:#fff;font-family:'Baloo 2',cursive;text-shadow:2px 2px 0 var(--plum);padding:8px;line-height:1.05}
+.art3 b{display:block;font-size:1.35rem}.art3 i{display:block;font-style:normal;font-size:1rem;margin-top:6px}
+.alb .edge{position:absolute;top:3px;bottom:3px;left:100%;width:18px;transform-origin:left center;transform:rotateY(90deg);background:repeating-linear-gradient(90deg,#fff 0 3px,#e5dcea 3px 5px);border:2px solid var(--plum);border-left:0}
+.dtop{display:grid;grid-template-columns:minmax(150px,240px) 1fr;gap:16px;align-items:center}
+@media(max-width:520px){.dtop{grid-template-columns:1fr}}
+.spec,.inside{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.spec li{display:flex;justify-content:space-between;gap:12px;background:var(--soft);border-radius:12px;padding:6px 12px}.spec li span{text-align:right;font-weight:700}
+.inside li{background:var(--soft);border-radius:12px;padding:6px 12px;font-weight:700}.inside li::before{content:"💿 "}
+.tracks{list-style:none;padding:0;margin:8px 0;counter-reset:t;display:grid;gap:4px}
+.tracks li{counter-increment:t;display:flex;gap:10px;align-items:center;border-bottom:2px dotted var(--pink);padding:4px 0}
+.tracks li::before{content:counter(t);width:28px;height:28px;border-radius:50%;background:var(--pink2);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;border:2px solid var(--plum)}
+.tracks li span{flex:1;font-weight:700}.tracks li em{font-style:normal;opacity:.7}
+.vals{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.vals li{background:var(--soft);border-radius:14px;padding:10px 14px;font-weight:700}.vals li b{color:var(--pink2)}
 </style>
 </head>
 <body>
@@ -266,18 +285,67 @@ const imgs=a=>Array.isArray(a.imgs)?a.imgs:[];
 function route(){let h=(location.hash||'#inicio').slice(1);if(!R[h])h='inicio';if(h==='boys'||h==='girls')cat=h;
  document.querySelectorAll('.pg').forEach(p=>p.hidden=p.id!==R[h]);document.querySelectorAll('nav [data-r]').forEach(a=>a.classList.toggle('hot',a.dataset.r===h));
  $('#shopT').textContent=cat==='boys'?'💙 Boy Groups':'💖 Girl Groups';filter='Todos';$('#q').value='';scrollTo(0,0);render()}
-function card(a){const g=grads[(Number(a.id)||0)%5],im=imgs(a)[0];return `<article class="card" data-open="${a.id}" style="cursor:pointer">${admin?`<button class="del" data-edit="${a.id}" style="right:62px" type="button">✏️</button><button class="del" data-del="${a.id}" type="button">🗑</button>`:''}<span class="tag">${a.stock<=0?'Agotado':a.stock<=3?'¡Últimos!':'NEW'}</span><div class="cover" style="background:linear-gradient(135deg,${g[0]},${g[1]})"><div class="disc"></div>${im?`<img src="${esc(im)}" alt="${esc(a.title)}" style="position:relative;z-index:1">`:`<div class="art">${esc(a.grp)}<br>✦<br>${esc(a.title)}</div>`}</div><h3>${esc(a.title)}</h3><small>${esc(a.grp)} · ${esc(a.ver||'')}</small><div class="row"><span class="price">${money(a.price)}</span><button class="pill hot" data-add="${a.id}" type="button" ${a.stock<=0?'disabled':''}>💖 Agregar</button></div></article>`}
-function render(){const L=albums.filter(a=>a.cat===cat),q=$('#q').value.trim().toLowerCase();
+const CATALOG=[
+{id:101,cat:'girls',grp:'NewJeans',title:'Get Up',ver:'Bunny Beach Bag',price:27990,stock:15,slug:'newjeans-get-up',
+ specs:[['Tipo','EP (2.º EP)'],['Lanzamiento','21 de julio de 2023'],['Sello','ADOR'],['Canciones','6'],['Duración','12:10'],['Formato','CD'],['Ediciones','Bag (6 variantes), Box set y Weverse Albums']],
+ insideNote:'Contenido oficial de la edición física.',
+ inside:['1 CD con sobre y caja exterior (outbox)','3 photobooks','1 lyric book','5 photocards con su sobre','3 stickers con su sobre','5 postales','1 marcapáginas'],
+ tracks:[['New Jeans','1:48'],['Super Shy','2:34'],['ETA','2:31'],['Cool with You','2:27'],['Get Up','0:36'],['ASAP','2:14']]},
+{id:102,cat:'boys',grp:'Stray Kids',title:'5-STAR',ver:'Edición estándar',price:26990,stock:12,slug:'stray-kids-5-star',
+ specs:[['Tipo','Álbum de estudio (3.º en coreano)'],['Lanzamiento','2 de junio de 2023'],['Sello','JYP Entertainment / Republic Records'],['Canciones','12'],['Duración','36:35'],['Idioma','Coreano'],['Sencillo principal','S-Class'],['Ediciones','5 versiones con 12 portadas distintas']],
+ insideNote:'Contenido referencial: puede variar según la versión.',
+ inside:['1 CD','Photobook y lyric book','Photocards (selección aleatoria)','Póster'],
+ tracks:[['Hall of Fame','2:51'],['S-Class','3:16'],['Item','3:12'],['Super Bowl','3:03'],['Topline (feat. Tiger JK)','3:24'],['DLC','3:06'],['Get Lit','2:51'],['Collision','2:38'],['FNF','2:52'],['Youtiful','3:29'],['The Sound (Korean ver.)','2:58'],['Mixtape: Time Out','2:55']]},
+{id:103,cat:'boys',grp:'BTS',title:'BE',ver:'Edición estándar',price:29990,stock:8,slug:'bts-be',
+ specs:[['Tipo','Álbum de estudio'],['Lanzamiento','20 de noviembre de 2020'],['Sello','Big Hit Entertainment'],['Canciones','8'],['Formato','CD']],
+ insideNote:'Contenido referencial: puede variar según la versión.',
+ inside:['1 CD','Photobook','Photocards (selección aleatoria)','Póster'],
+ tracks:[['Life Goes On',''],['Fly to My Room',''],['Blue & Grey',''],['Skit',''],['Telepathy',''],['Dis-ease',''],['Stay',''],['Dynamite','']]},
+{id:104,cat:'boys',grp:'BTS',title:'Map of the Soul: Persona',ver:'Edición estándar',price:24990,stock:10,slug:'bts-map-of-the-soul-persona',
+ specs:[['Tipo','Mini álbum (EP)'],['Lanzamiento','12 de abril de 2019'],['Sello','Big Hit Entertainment'],['Canciones','7'],['Formato','CD']],
+ insideNote:'Contenido referencial: puede variar según la versión.',
+ inside:['1 CD','Photobook','Photocards (selección aleatoria)','Póster'],
+ tracks:[['Intro: Persona',''],['Boy with Luv (feat. Halsey)',''],['Mikrokosmos',''],['Make It Right',''],['HOME',''],['Jamais Vu',''],['Dionysus','']]},
+{id:105,cat:'girls',grp:'BLACKPINK',title:'BORN PINK',ver:'Edición estándar',price:28990,stock:9,slug:'blackpink-born-pink',
+ specs:[['Tipo','Álbum de estudio (2.º)'],['Lanzamiento','16 de septiembre de 2022'],['Sello','YG Entertainment / Interscope'],['Canciones','8'],['Formato','CD']],
+ insideNote:'Contenido referencial: puede variar según la versión.',
+ inside:['1 CD','Photobook','Photocards (selección aleatoria)','Póster'],
+ tracks:[['Pink Venom',''],['Shut Down',''],['Typa Girl',''],['Yeah Yeah Yeah',''],['Hard to Love',''],['The Happiest Girl',''],['Tally',''],['Ready for Love','']]},
+{id:106,cat:'girls',grp:'BLACKPINK',title:'THE ALBUM',ver:'Edición estándar',price:27990,stock:6,slug:'blackpink-the-album',
+ specs:[['Tipo','Álbum de estudio (1.º)'],['Lanzamiento','2 de octubre de 2020'],['Sello','YG Entertainment / Interscope'],['Canciones','8'],['Formato','CD']],
+ insideNote:'Contenido referencial: puede variar según la versión.',
+ inside:['1 CD','Photobook','Photocards (selección aleatoria)','Póster'],
+ tracks:[['How You Like That',''],['Ice Cream (with Selena Gomez)',''],['Pretty Savage',''],['Bet You Wanna (feat. Cardi B)',''],['Lovesick Girls',''],['Crazy Over You',''],['Love to Hate Me',''],['You Never Know','']]}
+];
+function mergeCatalog(al){const out=al.map(a=>{const c=CATALOG.find(x=>String(x.id)===String(a.id));return c?{...c,...a,ver:a.ver||c.ver,price:a.price??c.price,stock:a.stock??c.stock,cat:a.cat||c.cat,specs:c.specs,inside:c.inside,insideNote:c.insideNote,tracks:c.tracks,slug:c.slug}:a});CATALOG.forEach(c=>{if(!out.some(a=>String(a.id)===String(c.id)))out.push({...c})});return out}
+function cover3d(a,cls){const src=imgs(a)[0]||(a.slug?'portadas/'+a.slug+'.jpg':''),g=grads[(Number(a.id)||0)%5];
+ return `<div class="c3 ${cls||''}"><div class="alb" style="--c1:${g[0]};--c2:${g[1]}"><div class="face"><div class="art3"><b>${esc(a.grp)}</b><i>${esc(a.title)}</i></div>${src?`<img src="${esc(src)}" alt="Portada de ${esc(a.title)}" onerror="this.remove()" loading="lazy">`:''}</div><span class="edge"></span></div></div>`}
+function card(a){const g=grads[(Number(a.id)||0)%5],im=imgs(a)[0];return `<article class="card" data-open="${a.id}" style="cursor:pointer">${admin?`<button class="del" data-edit="${a.id}" style="right:62px" type="button">✏️</button><button class="del" data-del="${a.id}" type="button">🗑</button>`:''}<span class="tag">${a.stock<=0?'Agotado':a.stock<=3?'¡Últimos!':'NEW'}</span>${cover3d(a)}<h3>${esc(a.title)}</h3><small>${esc(a.grp)} · ${esc(a.ver||'')}</small><div class="row"><span class="price">${money(a.price)}</span><button class="pill hot" data-add="${a.id}" type="button" ${a.stock<=0?'disabled':''}>💖 Agregar</button></div></article>`}
+function render(){albums=mergeCatalog(albums);const L=albums.filter(a=>a.cat===cat),q=$('#q').value.trim().toLowerCase();
  $('#chips').innerHTML=['Todos',...new Set(L.map(a=>a.grp))].map(g=>`<button class="chip ${g===filter?'on':''}" data-g="${esc(g)}" type="button">${esc(g)}</button>`).join('');
  const l=L.filter(a=>(filter==='Todos'||a.grp===filter)&&(!q||(a.grp+' '+a.title+' '+(a.ver||'')).toLowerCase().includes(q)));
  $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty" style="grid-column:1/-1">${L.length?'No encontramos ese álbum 🥺':'Aún no hay álbumes en esta sección 💿'}</div>`;$('#newGrid').innerHTML=albums.length?albums.slice(0,8).map(card).join(''):'<div class="empty" style="grid-column:1/-1">Pronto subiremos álbumes nuevos 💿</div>'}
-function openAlbum(id){const a=albums.find(x=>String(x.id)===String(id));if(!a)return;const im=imgs(a);
- $('#dBox').innerHTML=`<h2>${esc(a.title)}</h2><small>${esc(a.grp)} · ${esc(a.ver||'')}</small>${im.length?`<div class="gal"><img id="gMain" src="${esc(im[0])}" alt="">${im.map(u=>`<img src="${esc(u)}" data-th="1" alt="">`).join('')}</div>`:''}<p class="price">${money(a.price)} · ${a.stock>0?'Stock: '+a.stock:'Agotado'}</p>${a.descr?`<p class="pre">${esc(a.descr)}</p>`:''}${a.contents?`<b>Contenido:</b><p class="pre">${esc(a.contents)}</p>`:''}${a.vid?`<video src="${esc(a.vid)}" controls playsinline style="width:100%;border-radius:16px"></video>`:''}<p><button class="pill hot" data-add="${a.id}" type="button" ${a.stock<=0?'disabled':''}>💖 Agregar al carrito</button> <button class="pill" type="button" data-close>Cerrar</button></p>`;$('#dM').classList.add('open')}
+function openAlbum(id){const a=albums.find(x=>String(x.id)===String(id));if(!a)return;
+ const sp=Array.isArray(a.specs)?a.specs:[],ins=Array.isArray(a.inside)?a.inside:[],tr=Array.isArray(a.tracks)?a.tracks:[];
+ $('#dBox').innerHTML=`<div class="dtop">${cover3d(a,'big')}<div><h2>${esc(a.title)}</h2><small>${esc(a.grp)}${a.ver?' · '+esc(a.ver):''}</small><p class="price">${money(a.price)} · ${a.stock>0?'Stock: '+a.stock:'Agotado'}</p><button class="pill hot" data-add="${a.id}" type="button" ${a.stock<=0?'disabled':''}>💖 Agregar al carrito</button></div></div>`
+ +(a.descr?`<p class="pre">${esc(a.descr)}</p>`:'')
+ +(sp.length?`<h3>📋 Especificaciones</h3><ul class="spec">${sp.map(([k,v])=>`<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join('')}</ul>`:'')
+ +(ins.length?`<h3>📦 Contenido del álbum</h3><ul class="inside">${ins.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${a.insideNote?`<small>${esc(a.insideNote)}</small>`:''}`:'')
+ +(tr.length?`<h3>🎵 Tracklist</h3><ol class="tracks">${tr.map(t=>`<li><span>${esc(t[0])}</span><em>${esc(t[1]||'')}</em></li>`).join('')}</ol>`:'')
+ +(a.contents?`<h3>📝 Notas</h3><p class="pre">${esc(a.contents)}</p>`:'')
+ +(a.vid?`<video src="${esc(a.vid)}" controls playsinline style="width:100%;border-radius:16px"></video>`:'')
+ +`<p><button class="pill" type="button" data-close>Cerrar</button></p>`;$('#dM').classList.add('open')}
 function ytEmbed(u){const m=String(u||'').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);return m?'https://www.youtube.com/embed/'+m[1]:''}
 function drawVideo(){}
-function drawAbout(){const a={...AD,...about};
- $('#abBox').innerHTML=`<div class="fun" style="font-size:1.8rem;text-align:center;color:var(--pink2)">${esc(a.slogan)}</div>`+[['story','📖 Nuestra historia'],['purpose','🎯 Nuestro propósito'],['mission','🚀 Misión'],['vision','🔭 Visión'],['values','💎 Valores']].map(([k,t])=>`<h3>${t}</h3><p class="pre">${esc(a[k])}</p>`).join('');
- $('#teamG').innerHTML=[1,2,3,4,5].map(i=>{const m=team.find(x=>x.id===i)||{};return `<div class="card" style="text-align:center"><img class="ph" src="${esc(m.photo||MASC[(i-1)%MASC.length])}" alt=""><h3>${esc(m.name||'Integrante '+i)}</h3><small>${esc(m.role||'Cargo en el equipo')}</small><p style="font-weight:700">${esc(m.bio||'')}</p></div>`}).join('')}
+const ABOUT_NEW={slogan:'Tu rincón K-pop ✨',
+who:'Pookie Store nació del amor por el K-pop y de las ganas de que cada fan tenga un lugar donde encontrar lo que ama, sin complicaciones. Somos fans como tú: sabemos lo que se siente esperar un comeback, armar la estantería perfecta o buscar ese photocard que falta en tu colección. Por eso creamos una tienda cercana, confiable y llena de cariño, pensada para que cada compra se sienta especial.',
+mission:'Acercar el K-pop a cada fan ofreciendo productos originales y de calidad, con una atención cálida y transparente, para que puedas disfrutar y coleccionar lo que más te emociona de tus artistas favoritos.',
+vision:'Convertirnos en la tienda K-pop favorita de nuestra comunidad, reconocida por su confianza, su cercanía y su ternura, y crecer junto a los fans creando un espacio donde todos se sientan bienvenidos.',
+values:[['Pasión por el K-pop','vivimos esta cultura igual que tú, y eso se nota en cada producto que elegimos.'],['Autenticidad','trabajamos con productos originales y siempre te contamos qué estás comprando.'],['Cercanía','te tratamos como a una amiga o amigo, no como a un número de pedido.'],['Confianza','cumplimos lo que prometemos, desde los plazos hasta el estado de tu pedido.'],['Comunidad','creemos que ser fan es mejor en compañía, y por eso construimos un espacio inclusivo y respetuoso.'],['Ternura','como dice nuestro nombre, ser pookie es ser dulce, y esa energía está en todo lo que hacemos.']]};
+const TEAM_NAMES=['Maximiliano Gonzalez','Nataly Ancapan','Carola Matus','Mariajose Ojeda','Sebastian Gonzalez'];
+function drawAbout(){const a=ABOUT_NEW;
+ $('#abBox').innerHTML=`<div class="fun" style="font-size:1.8rem;text-align:center;color:var(--pink2)">${esc(a.slogan)}</div><h3>💖 Quiénes somos</h3><p class="pre">${esc(a.who)}</p><h3>🚀 Nuestra misión</h3><p class="pre">${esc(a.mission)}</p><h3>🔭 Nuestra visión</h3><p class="pre">${esc(a.vision)}</p><h3>💎 Nuestros valores</h3><ul class="vals">${a.values.map(([t,d])=>`<li><b>${esc(t)}:</b> ${esc(d)}</li>`).join('')}</ul>`;
+ $('#teamG').innerHTML=[1,2,3,4,5].map(i=>{const m=team.find(x=>x.id===i)||{};return `<div class="card" style="text-align:center"><img class="ph" src="${esc(m.photo||MASC[(i-1)%MASC.length])}" alt=""><h3>${esc(TEAM_NAMES[i-1])}</h3><small>${esc(m.role||'Integrante del equipo')}</small><p style="font-weight:700">${esc(m.bio||'')}</p></div>`}).join('')}
 function fillAdmin(){const a={...AD,...about};$('#nSlogan').value=a.slogan;$('#nStory').value=a.story;$('#nPurpose').value=a.purpose;$('#nMission').value=a.mission;$('#nVision').value=a.vision;$('#nValues').value=a.values;
  $('#tmForm').innerHTML=[1,2,3,4,5].map(i=>{const m=team.find(x=>x.id===i)||{};return `<div class="tm"><b>Integrante ${i}</b><input id="tn${i}" placeholder="Nombre" value="${esc(m.name||'')}"><input id="tr${i}" placeholder="Cargo o función" value="${esc(m.role||'')}"><textarea id="tb${i}" placeholder="Presentación personal">${esc(m.bio||'')}</textarea><input id="tf${i}" type="file" accept="image/*"></div>`}).join('')}
 async function load(){
